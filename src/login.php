@@ -1,4 +1,9 @@
 <?php
+	if (!isset($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+		#solcion del csrf
+
 	try {
 		$lHTMLControls = 'minlength="1" maxlength="20" required="required"';
 
@@ -32,6 +37,14 @@
 		echo $CustomErrorHandler->FormatError($e, $lErrorMessage);
 	}// end try
 ?>
+	<form action="index.php?page=login.php"
+      method="post"
+      enctype="application/x-www-form-urlencoded"
+      onsubmit="return onSubmitOfLoginForm(this);"
+      id="idLoginForm">
+
+    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+    <input type="hidden" name="redirectPage" value="<?php echo $lRedirectPage; ?>">
 
 <script type="text/javascript">
 <!--
