@@ -419,7 +419,7 @@ class SQLQueryHandler {
 	    $result = $stmt->get_result();
 	    $row = $result->fetch_assoc();
 
-	    return $row['count'] > 0;
+	    return $row['count'] > 0;  #<-- BROKEN authenticatio
 	}
 	
 	/* -----------------------------------------
