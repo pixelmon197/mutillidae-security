@@ -162,7 +162,7 @@
 	    		    }// end foreach
 	    		    echo '</pre>';
 	    		}else{
-	    		    echo '<pre class="output">'.shell_exec("nslookup " . $lTargetHost).'</pre>';
+	    		    echo '<pre class="output">'$lResults = dns_get_record($lTargetHost, DNS_A);
 	    		}//end if $lProtectAgainstCommandInjection
 				$LogHandler->writeToLog("Executed operating system command: nslookup " . $lTargetHostText);
 	    	}else{
