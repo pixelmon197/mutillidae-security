@@ -398,12 +398,14 @@ class SQLQueryHandler {
 			$pPassword = $this->mMySQLHandler->escapeDangerousCharacters($pPassword);
 		}// end if
 
-		$lQueryString =
-			"SELECT * FROM accounts
-			WHERE username='".$pUsername.
-			"' AND password='".$pPassword."'";
+		$conn = $this->mMySQLHandler->getConnection();
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		$stmt = $conn->prepare("SELECT * FROM accounts WHERE username = ? AND password = ?");
+		$stmt->bind_param("ss", $pUsername, $pPassword);
+		$stmt->execute();
+
+		$result = $stmt->get_result();
+		return $result;
 	}//end public function getUserAccount
 
 	public function getAccountByClientId($pClientId){
