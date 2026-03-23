@@ -5,12 +5,12 @@
     	switch ($_SESSION["security-level"]){
 			default: // Default case: This code is insecure
     		case "0": // This code is insecure
-				$lEnableHTMLControls = false;
-    			$lFormMethod = "GET";
-				$lEnableJavaScriptValidation = false;
-				$lProtectAgainstMethodTampering = false;
-				$lEncodeOutput = false;
-				$lProtectAgainstPasswordLeakage = false;
+				$lEnableHTMLControls = true;
+				$lFormMethod = "POST";
+				$lEnableJavaScriptValidation = true;
+				$lProtectAgainstMethodTampering = true;
+				$lEncodeOutput = true;
+				$lProtectAgainstPasswordLeakage = true;
 				break;
     		
     		case "1": // This code is insecure
@@ -182,7 +182,7 @@
 
 			echo '<div class="report-header">
 					Results for &quot;<span style="color:#770000;">'
-					.$lUsername.
+					.$Encoder->encodeForHTML($lUsername).
 					'</span>&quot;. '.$lRecordsFound.' records found.
 				</div>';
 
@@ -195,23 +195,13 @@
 			    		// do nothing
 			    	}//end try
 
-					if (!$lEncodeOutput) {
-						$lUsername = $row->username;
-						$lPassword = !$lProtectAgainstPasswordLeakage ? $row->password : '';
-						$lSignature = $row->mysignature;
-						$lFirstName = $row->firstname;
-						$lLastName = $row->lastname;
-						$lClientSecret = $row->client_secret;
-						$lClientID = $row->client_id;
-					} else {
-						$lUsername = $Encoder->encodeForHTML($row->username);
-						$lPassword = !$lProtectAgainstPasswordLeakage ? $Encoder->encodeForHTML($row->password) : '';
-						$lSignature = $Encoder->encodeForHTML($row->mysignature);
-						$lFirstName = $Encoder->encodeForHTML($row->firstname);
-						$lLastName = $Encoder->encodeForHTML($row->lastname);
-						$lClientSecret = $Encoder->encodeForHTML($row->client_secret);
-						$lClientID = $Encoder->encodeForHTML($row->client_id);
-					}
+					$lUsername = htmlspecialchars($row->username, ENT_QUOTES, 'UTF-8');
+					$lPassword = !$lProtectAgainstPasswordLeakage ? htmlspecialchars($row->password, ENT_QUOTES, 'UTF-8') : '';
+					$lSignature = htmlspecialchars($row->mysignature, ENT_QUOTES, 'UTF-8');
+					$lFirstName = htmlspecialchars($row->firstname, ENT_QUOTES, 'UTF-8');
+					$lLastName = htmlspecialchars($row->lastname, ENT_QUOTES, 'UTF-8');
+					$lClientSecret = htmlspecialchars($row->client_secret, ENT_QUOTES, 'UTF-8');
+					$lClientID = htmlspecialchars($row->client_id, ENT_QUOTES, 'UTF-8');
 					
 					echo "<br/>";
 					echo "<span class=\"label\">First Name:&nbsp;</span><span>{$lFirstName}</span><br/>";
