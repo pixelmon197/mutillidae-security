@@ -344,7 +344,7 @@ class SQLQueryHandler {
     	$stmt->execute();
 
     	$result = $stmt->get_result();
-    	return $result->num_rows > 0;
+    	return $result->num_rows > 0; #<----- solucion del inyección SQL
 	}	
 
 	public function getNonSensitiveAccountInformation($pUsername){
