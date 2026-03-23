@@ -337,27 +337,15 @@ class SQLQueryHandler {
 	}//end public function getUsernames
 
 	public function authenticateAccount($pUsername, $pPassword){
+    	$conn = $this->mMySQLHandler->getConnection();
 
-		if ($this->stopSQLInjection){
-			$pUsername = $this->mMySQLHandler->escapeDangerousCharacters($pUsername);
-			$pPassword = $this->mMySQLHandler->escapeDangerousCharacters($pPassword);
-		}// end if
+    	$stmt = $conn->prepare("SELECT username FROM accounts WHERE username = ? AND password = ?");
+    	$stmt->bind_param("ss", $pUsername, $pPassword);
+    	$stmt->execute();
 
-		$lQueryString =
-			"SELECT username ".
-			"FROM accounts ".
-			"WHERE username='".$pUsername."' ".
-			"AND password='".$pPassword."';";
-
-		$lQueryResult = $this->mMySQLHandler->executeQuery($lQueryString);
-
-		if (isset($lQueryResult->num_rows)){
-			return $lQueryResult->num_rows > 0;
-		}else{
-			return false;
-		}// end if
-
-	}//end public function getUsernames
+    	$result = $stmt->get_result();
+    	return $result->num_rows > 0;
+	}	
 
 	public function getNonSensitiveAccountInformation($pUsername){
 		/*
@@ -422,24 +410,16 @@ class SQLQueryHandler {
 	}
 	
 	public function authenticateByClientCredentials($pClientId, $pClientSecret){
-		/*
-		 * Vulnerability: Directly using user-supplied client_id and client_secret without proper escaping,
-		 * making this function vulnerable to SQL injection.
-		 */
-		if ($this->stopSQLInjection) {
-			$pClientId = $this->mMySQLHandler->escapeDangerousCharacters($pClientId);
-			$pClientSecret = $this->mMySQLHandler->escapeDangerousCharacters($pClientSecret);
-		}
-	
-		$lQueryString =
-			"SELECT COUNT(*) AS count FROM accounts " .
-			"WHERE client_id='" . $pClientId . "' " .
-			"AND client_secret='" . $pClientSecret . "'";
-		
-		$result = $this->mMySQLHandler->executeQuery($lQueryString);
-		$row = $result->fetch_assoc();
-	
-		return $row['count'] > 0;
+	    $conn = $this->mMySQLHandler->getConnection();
+
+	    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM accounts WHERE client_id = ? AND client_secret = ?");
+	    $stmt->bind_param("ss", $pClientId, $pClientSecret);
+	    $stmt->execute();
+
+	    $result = $stmt->get_result();
+	    $row = $result->fetch_assoc();
+
+	    return $row['count'] > 0;
 	}
 	
 	/* -----------------------------------------
